@@ -18,3 +18,4 @@ Tienda CUCEI es un marketplace para realizar la compra, venta e intercambio de a
 El proceso de desarrollo se llevo a cao durante tres meses, consistió de distintas etapas y trabajamos usando metodologías agiles, en particular Scrum. En la primera etapa, levantamos los requerimientos que tendría la página web, la base de datos y la manera en que se conectaría, posteriormente iniciamos con el desarrollo de las instancias que habías especificado previamente. Durante el desarrollo agregamos requerimientos, por ejemplo, la capacidad de gstionar pedidos a través de una pestaña en particular, o el sistema de procesador de pagos. El proyecto fue concluido el 5 de Diciembre de 2025 y presentado en clase el 13 de Diciembre del mismo año.
 
 ## 🎞️ Vista previa
+https://github.com/user-attachments/assets/ff9289f6-6ac3-4989-b0a6-0b1e4b624190
