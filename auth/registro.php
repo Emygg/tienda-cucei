@@ -16,8 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre = trim($_POST['nombre'] ?? '');
     $apellidos = trim($_POST['apellidos'] ?? '');
     $correo = trim($_POST['correo'] ?? '');
-    $pass1 = $_POST['password'] ?? '';
-    $pass2 = $_POST['confirm_password'] ?? '';
+    $correo = trim($_POST['correo'] ?? '');
     // Cuenta única: todos inician como comprador
     $tipo_usuario = 'comprador';
     $rol = 'comprador';
@@ -27,12 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validaciones
     if (strpos($correo, '@alumnos.udg.mx') === false) {
         $errores[] = "Debes usar un correo institucional (@alumnos.udg.mx).";
-    }
-    if ($pass1 !== $pass2) {
-        $errores[] = "Las contraseñas no coinciden.";
-    }
-    if (strlen($pass1) < 6) {
-        $errores[] = "La contraseña debe tener al menos 6 caracteres.";
     }
 
     // Verificar duplicados
@@ -48,26 +41,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Si no hay errores, insertar
     if (empty($errores)) {
-        // Encriptar contraseña
-        $hash = password_hash($pass1, PASSWORD_DEFAULT);
+        
+        // Generar token único para el enlace (se mantiene por si acaso)
+        $token = bin2hex(random_bytes(32));
+
+        // FASE 3.2: Generar código de 6 caracteres alfanuméricos
+        $caracteres = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $codigo_verificacion = substr(str_shuffle($caracteres), 0, 6);
+        
+        // Expiración en 15 minutos
+        $expiracion = date('Y-m-d H:i:s', strtotime('+15 minutes'));
 
         try {
-            $sql = "INSERT INTO clientes (nombre, apellidos, correo, password, rol, tipo_usuario)
-                    VALUES (:nom, :ape, :cor, :pass, :rol, :tipo)";
+            // FASE 3.1 y 3.2: Insertar en clientes_temp
+            $sql = "INSERT INTO clientes_temp (nombre, apellidos, correo, rol, tipo_usuario, token_verificacion, codigo_verificacion, expiracion_codigo)
+                    VALUES (:nom, :ape, :cor, :rol, :tipo, :token, :codigo, :expira)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 'nom' => $nombre,
                 'ape' => $apellidos,
                 'cor' => $correo,
-                'pass' => $hash,
                 'rol' => $rol,
                 'tipo' => $tipo_usuario,
+                'token' => $token,
+                'codigo' => $codigo_verificacion,
+                'expira' => $expiracion
             ]);
 
-            setMsg('success', 'Cuenta creada con éxito. ¡Inicia sesión!');
-            
-            // REDIRECCIÓN: Ahora funcionará porque no hemos impreso HTML aún
-            redirect('auth/login.php');
+            // Enviar correo con PHPMailer
+            require_once __DIR__ . '/../includes/PHPMailer/src/Exception.php';
+            require_once __DIR__ . '/../includes/PHPMailer/src/PHPMailer.php';
+            require_once __DIR__ . '/../includes/PHPMailer/src/SMTP.php';
+
+            $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+
+            try {
+                // Configuración del servidor
+                $mail->isSMTP();
+                $mail->Host       = SMTP_HOST;
+                $mail->SMTPAuth   = true;
+                $mail->Username   = SMTP_USER;
+                $mail->Password   = SMTP_PASS;
+                $mail->Port       = SMTP_PORT;
+
+                // Destinatarios
+                $mail->setFrom(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
+                $mail->addAddress($correo, "$nombre $apellidos");
+
+                // Contenido
+                $mail->isHTML(true);
+                $mail->Subject = 'Tu codigo de verificacion - Marqueta CUCEI';
+                
+                $mail->Body    = "<h2>¡Hola $nombre!</h2>
+                                  <p>Gracias por registrarte en Marqueta CUCEI. Para activar tu cuenta, ingresa el siguiente código de verificación de 6 dígitos:</p>
+                                  <h1 style='font-size: 32px; letter-spacing: 5px; color: #0d6efd; background: #f8f9fa; padding: 10px; text-align: center; border-radius: 5px;'>$codigo_verificacion</h1>
+                                  <p>Este código <strong>expirará en 15 minutos</strong>.</p>
+                                  <br><p>Si no solicitaste este registro, ignora este correo.</p>";
+
+                $mail->send();
+                
+                setMsg('success', 'Cuenta creada. Por favor, revisa tu correo electrónico e ingresa el código para verificar tu cuenta.');
+                
+                // Redirigir a la pantalla de ingreso de código
+                redirect('auth/verificar_codigo.php?correo=' . urlencode($correo));
+                
+            } catch (Exception $e) {
+                setMsg('danger', "Registro guardado, pero el mensaje no se pudo enviar. Mailer Error: {$mail->ErrorInfo}");
+            }
 
         } catch (PDOException $e) {
             setMsg('danger', 'Error en base de datos: ' . $e->getMessage());
@@ -111,16 +151,6 @@ require_once __DIR__ . '/../includes/header.php';
                         <input type="email" name="correo" id="correo" class="form-control" placeholder="codigo@alumnos.udg.mx" required value="<?php echo e($_POST['correo'] ?? ''); ?>">
                     </div>
                     <div class="form-text text-primary small mt-1"><i class="fas fa-info-circle me-1" aria-hidden="true"></i>Solo correos @alumnos.udg.mx</div>
-                </div>
-
-                <div class="col-sm-6">
-                    <label class="form-label" for="password">Contraseña</label>
-                    <input type="password" name="password" id="password" class="form-control" required minlength="6" autocomplete="new-password">
-                </div>
-
-                <div class="col-sm-6">
-                    <label class="form-label" for="confirm_password">Confirmar contraseña</label>
-                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" required autocomplete="new-password">
                 </div>
 
                 <div class="col-12">

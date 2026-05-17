@@ -10,51 +10,66 @@ if (is_logged_in()) {
 // PROCESAR FORMULARIO
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $correo = trim($_POST['correo'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    if (empty($correo) || empty($password)) {
-        setMsg('danger', 'Por favor ingresa correo y contraseña.');
+    if (empty($correo)) {
+        setMsg('danger', 'Por favor ingresa tu correo institucional.');
     } else {
-        // 1. Buscar usuario por correo (PDO Seguro)
+        // 1. Buscar usuario por correo
         $stmt = $pdo->prepare("SELECT * FROM clientes WHERE correo = :correo AND eliminado = 0 LIMIT 1");
         $stmt->execute(['correo' => $correo]);
         $user = $stmt->fetch();
 
-        $login_exitoso = false;
-
         if ($user) {
-            // A. Verificar contraseña con Hash Seguro (Lo ideal)
-            if (password_verify($password, $user['password'])) {
-                $login_exitoso = true;
-            } 
-            // B. COMPATIBILIDAD: Verificar MD5 antiguo y actualizarlo
-            elseif ($user['password'] === md5($password)) {
-                $login_exitoso = true;
-                // Actualizar hash en BD silenciosamente
-                $newHash = password_hash($password, PASSWORD_DEFAULT);
-                $upd = $pdo->prepare("UPDATE clientes SET password = :p WHERE id = :id");
-                $upd->execute(['p' => $newHash, 'id' => $user['id']]);
-            }
-        }
+            // FASE 3.3: Generar Magic Link
+            $token = bin2hex(random_bytes(32));
+            $expiracion = date('Y-m-d H:i:s', strtotime('+15 minutes'));
 
-        if ($login_exitoso) {
-            // 2. Crear variables de sesión
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['user_nombre'] = $user['nombre'];
-            sync_session_user_role($user);
+            // Guardar token en BD
+            $sql_token = "INSERT INTO login_tokens (cliente_id, token, expiracion) VALUES (:id, :token, :expira)";
+            $stmt_token = $pdo->prepare($sql_token);
+            $stmt_token->execute([
+                'id' => $user['id'],
+                'token' => $token,
+                'expira' => $expiracion
+            ]);
 
-            setMsg('success', '¡Bienvenido de nuevo, ' . e($user['nombre']) . '!');
+            // Enviar correo
+            require_once __DIR__ . '/../includes/PHPMailer/src/Exception.php';
+            require_once __DIR__ . '/../includes/PHPMailer/src/PHPMailer.php';
+            require_once __DIR__ . '/../includes/PHPMailer/src/SMTP.php';
 
-            $rol_activo = $_SESSION['user_rol'];
-            if ($rol_activo === 'vendedor') {
-                redirect('vendedor/dashboard.php');
-            } elseif ($rol_activo === 'admin') {
-                redirect('admin/dashboard.php');
-            } else {
-                redirect('index.php');
+            $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+
+            try {
+                $mail->isSMTP();
+                $mail->Host       = SMTP_HOST;
+                $mail->SMTPAuth   = true;
+                $mail->Username   = SMTP_USER;
+                $mail->Password   = SMTP_PASS;
+                $mail->Port       = SMTP_PORT;
+
+                $mail->setFrom(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
+                $mail->addAddress($correo, $user['nombre']);
+
+                $mail->isHTML(true);
+                $mail->Subject = 'Tu Magic Link - Marqueta CUCEI';
+                
+                $link_magico = "http://" . $_SERVER['HTTP_HOST'] . BASE_URL . "auth/magic_login.php?token=" . $token;
+                
+                $mail->Body = "<h2>¡Hola " . e($user['nombre']) . "!</h2>
+                               <p>Haz solicitado iniciar sesión en Marqueta CUCEI.</p>
+                               <p>Haz clic en el siguiente enlace para entrar de forma segura (sin contraseñas):</p>
+                               <p><a href='$link_magico' style='display:inline-block; padding:10px 20px; background:#0d6efd; color:#fff; text-decoration:none; border-radius:5px;'>Entrar a Marqueta CUCEI</a></p>
+                               <p>Este enlace <strong>expirará en 15 minutos</strong>.</p>";
+
+                $mail->send();
+                setMsg('success', 'Te hemos enviado un enlace mágico a tu correo. ¡Haz clic en él para iniciar sesión!');
+                
+            } catch (Exception $e) {
+                setMsg('danger', "Error al enviar el correo: {$mail->ErrorInfo}");
             }
         } else {
-            setMsg('danger', 'Correo o contraseña incorrectos.');
+            // Por seguridad, damos el mismo mensaje aunque el correo no exista
+            setMsg('success', 'Si el correo existe en nuestro sistema, recibirás un enlace mágico.');
         }
     }
 }
@@ -80,14 +95,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label for="correo"><i class="fas fa-envelope me-2 text-muted"></i>Correo Institucional</label>
                     </div>
 
-                    <div class="form-floating mb-4">
-                        <input type="password" class="form-control rounded-3" id="password" name="password" placeholder="Contraseña" required>
-                        <label for="password"><i class="fas fa-lock me-2 text-muted"></i>Contraseña</label>
-                    </div>
-
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
-                            Entrar <i class="fas fa-arrow-right ms-2"></i>
+                            Enviar Enlace Mágico <i class="fas fa-magic ms-2"></i>
                         </button>
                     </div>
                 </form>

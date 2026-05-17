@@ -12,6 +12,15 @@ define('DB_CHARSET', 'utf8mb4');
 // Cambia '/mi_tienda/' si tu carpeta tiene otro nombre.
 define('BASE_URL', '/tienda-cucei/'); 
 
+// 3. Configuración de Correo (SMTP)
+// Por favor, rellena estos campos con los datos de tu servidor SMTP (ej. Mailtrap o Gmail)
+define('SMTP_HOST', 'sandbox.smtp.mailtrap.io');
+define('SMTP_USER', 'ebe08d95a5d009');
+define('SMTP_PASS', 'ec4314ffc6157c');
+define('SMTP_PORT', 2525);
+define('SMTP_FROM_EMAIL', 'no-reply@marquetacucei.com');
+define('SMTP_FROM_NAME', 'Marqueta CUCEI');
+
 try {
     $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
     $options = [
