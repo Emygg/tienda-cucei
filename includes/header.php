@@ -16,6 +16,8 @@ if (session_status() === PHP_SESSION_NONE) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tienda CUCEI - El Miguelito</title>
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -78,7 +80,7 @@ if (session_status() === PHP_SESSION_NONE) {
                             <span class="visually-hidden">Menú</span>
                         </a>
 
-                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 animate__animated animate__fadeIn">
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4">
                             <li><h6 class="dropdown-header">Mi Cuenta</h6></li>
                             
                             <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>perfil/mis_pedidos.php">
@@ -118,5 +120,5 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 </nav>
 
-<main class="main-content container animate__animated animate__fadeIn">
+<main class="main-content container fade-in">
     <?php displayMsg(); ?>

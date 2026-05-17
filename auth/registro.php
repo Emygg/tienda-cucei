@@ -80,78 +80,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row justify-content-center my-4">
-    <div class="col-md-8 col-lg-6">
-        
-        <div class="card shadow border-0 rounded-4">
-            <div class="card-body p-5">
-                
-                <h2 class="fw-bold text-center text-primary mb-4">Crear Cuenta Nueva</h2>
-                
-                <form method="POST" action="registro.php" class="row g-3">
-                    
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold text-muted">Nombre</label>
-                        <input type="text" name="nombre" class="form-control rounded-3" required value="<?php echo e($_POST['nombre'] ?? ''); ?>">
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold text-muted">Apellidos</label>
-                        <input type="text" name="apellidos" class="form-control rounded-3" required value="<?php echo e($_POST['apellidos'] ?? ''); ?>">
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label small fw-bold text-muted">Correo Institucional</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-graduation-cap"></i></span>
-                            <input type="email" name="correo" class="form-control border-start-0 ps-0" placeholder="codigo@alumnos.udg.mx" required value="<?php echo e($_POST['correo'] ?? ''); ?>">
-                        </div>
-                        <div class="form-text text-primary small"><i class="fas fa-info-circle me-1"></i>Solo correos @alumnos.udg.mx</div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold text-muted">Contraseña</label>
-                        <input type="password" name="password" class="form-control rounded-3" required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold text-muted">Confirmar Contraseña</label>
-                        <input type="password" name="confirm_password" class="form-control rounded-3" required>
-                    </div>
-
-                    <div class="col-12 mt-3">
-                        <label class="form-label small fw-bold text-muted">Quiero ser:</label>
-                        <div class="d-flex gap-3">
-                            <div class="form-check border p-3 rounded-3 flex-fill bg-white">
-                                <input class="form-check-input" type="radio" name="rol" id="rol1" value="comprador" checked style="transform: scale(1.2); cursor: pointer;">
-                                <label class="form-check-label w-100 fw-bold ms-2" for="rol1" style="cursor: pointer;">
-                                    🛒 Comprador
-                                </label>
-                            </div>
-                            <div class="form-check border p-3 rounded-3 flex-fill bg-light">
-                                <input class="form-check-input" type="radio" name="rol" id="rol2" value="vendedor" style="transform: scale(1.2); cursor: pointer;">
-                                <label class="form-check-label w-100 fw-bold ms-2 text-primary" for="rol2" style="cursor: pointer;">
-                                    💼 Vendedor
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 mt-4">
-                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
-                            Registrarme
-                        </button>
-                    </div>
-                </form>
-
-                <div class="text-center mt-4 border-top pt-3">
-                    <small class="text-muted">¿Ya tienes cuenta?</small>
-                    <a href="login.php" class="text-decoration-none fw-bold ms-1">Inicia Sesión</a>
-                </div>
-
-            </div>
+<div class="auth-wrap my-3 my-md-4">
+    <div class="card auth-card shadow border-0">
+        <div class="auth-card__header">
+            <div class="mb-2 opacity-75"><i class="fas fa-user-plus fa-2x"></i></div>
+            <h2 class="mb-1">Crear cuenta</h2>
+            <p class="mb-0 small opacity-90">Únete a la comunidad Marqueta CUCEI</p>
         </div>
 
+        <div class="auth-card__body">
+            <form method="POST" action="registro.php" class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="nombre">Nombre</label>
+                    <input type="text" name="nombre" id="nombre" class="form-control" required value="<?php echo e($_POST['nombre'] ?? ''); ?>">
+                </div>
+
+                <div class="col-sm-6">
+                    <label class="form-label" for="apellidos">Apellidos</label>
+                    <input type="text" name="apellidos" id="apellidos" class="form-control" required value="<?php echo e($_POST['apellidos'] ?? ''); ?>">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="correo">Correo institucional</label>
+                    <div class="input-group input-group-icon">
+                        <span class="input-group-text"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                        <input type="email" name="correo" id="correo" class="form-control" placeholder="codigo@alumnos.udg.mx" required value="<?php echo e($_POST['correo'] ?? ''); ?>">
+                    </div>
+                    <div class="form-text text-primary small mt-1"><i class="fas fa-info-circle me-1" aria-hidden="true"></i>Solo correos @alumnos.udg.mx</div>
+                </div>
+
+                <div class="col-sm-6">
+                    <label class="form-label" for="password">Contraseña</label>
+                    <input type="password" name="password" id="password" class="form-control" required minlength="6" autocomplete="new-password">
+                </div>
+
+                <div class="col-sm-6">
+                    <label class="form-label" for="confirm_password">Confirmar contraseña</label>
+                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" required autocomplete="new-password">
+                </div>
+
+                <div class="col-12">
+                    <span class="form-label d-block">Tipo de cuenta</span>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <label class="role-option d-flex align-items-center gap-2 mb-0">
+                            <input class="form-check-input flex-shrink-0" type="radio" name="rol" id="rol1" value="comprador" checked>
+                            <span><i class="fas fa-shopping-bag text-primary me-1" aria-hidden="true"></i> Comprador</span>
+                        </label>
+                        <label class="role-option d-flex align-items-center gap-2 mb-0">
+                            <input class="form-check-input flex-shrink-0" type="radio" name="rol" id="rol2" value="vendedor" <?php echo (($_POST['rol'] ?? '') === 'vendedor') ? 'checked' : ''; ?>>
+                            <span><i class="fas fa-store text-primary me-1" aria-hidden="true"></i> Vendedor</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12 pt-2">
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                        <i class="fas fa-user-check me-2" aria-hidden="true"></i>Registrarme
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-center mt-4 mb-0 small text-muted">
+                ¿Ya tienes cuenta?
+                <a href="login.php" class="fw-bold text-primary text-decoration-none">Inicia sesión</a>
+            </p>
+        </div>
     </div>
 </div>
 

@@ -25,19 +25,26 @@ while($row = $stmt->fetch()){
 ?>
 
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <h2 class="fw-bold mb-4 text-center text-primary"><i class="fas fa-check-circle me-2"></i>Finalizar Compra</h2>
-        
+    <div class="col-lg-8 col-xl-7">
+        <header class="page-hero text-center mb-4">
+            <h1 class="page-hero__title"><span class="text-gradient">Finalizar compra</span></h1>
+            <p class="page-hero__subtitle">Confirma entrega y método de pago</p>
+        </header>
+        <div class="checkout-steps">
+            <span class="checkout-step active"><span class="checkout-step__num">1</span> Entrega</span>
+            <span class="checkout-step active"><span class="checkout-step__num">2</span> Pago</span>
+        </div>
+        <div class="checkout-summary mb-4">
+            <p class="small text-muted mb-1">Total a pagar</p>
+            <p class="checkout-summary__total mb-0">$<?php echo number_format($total, 2); ?></p>
+        </div>
         <form action="finalizar.php" method="POST">
-            
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-header bg-white border-bottom border-light py-3">
-                    <h5 class="mb-0 fw-bold text-primary">1. Datos de Entrega</h5>
-                </div>
-                <div class="card-body p-4">
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="h6 mb-0 fw-bold">Datos de entrega</h2></div>
+                <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Lugar de Entrega (Dentro de CUCEI)</label>
-                        <select name="lugar_entrega" class="form-select rounded-3" required>
+                        <label class="form-label" for="lugar_entrega">Lugar en CUCEI</label>
+                        <select name="lugar_entrega" id="lugar_entrega" class="form-select" required>
                             <option value="Entrada Principal (Blvd. Marcelino)">Entrada Principal (Blvd. Marcelino)</option>
                             <option value="Entrada Olímpica">Entrada Olímpica</option>
                             <option value="Ciberjardín">Ciberjardín</option>
@@ -46,51 +53,33 @@ while($row = $stmt->fetch()){
                             <option value="Módulos (Especificar en notas)">Módulos (Especificar en notas)</option>
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Nota adicional / Horario</label>
-                        <textarea name="nota" class="form-control rounded-3" rows="2" placeholder="Ej: Llevo playera roja, estoy en las mesas..."></textarea>
+                    <div class="mb-0">
+                        <label class="form-label" for="nota">Nota / horario</label>
+                        <textarea name="nota" id="nota" class="form-control" rows="2" placeholder="Ej: Llevo playera roja, mesas del jardín..."></textarea>
                     </div>
                 </div>
             </div>
-
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-header bg-white border-bottom border-light py-3">
-                    <h5 class="mb-0 fw-bold text-primary">2. Método de Pago</h5>
-                </div>
-                <div class="card-body p-4">
-                    
-                    <div class="form-check p-3 border rounded-3 mb-3 bg-light cursor-pointer">
-                        <input class="form-check-input mt-2" type="radio" name="metodo_pago" id="pago_efectivo" value="Efectivo" checked>
-                        <label class="form-check-label w-100 d-flex justify-content-between align-items-center ms-2" for="pago_efectivo">
-                            <span>
-                                <i class="fas fa-money-bill-wave text-success me-2"></i> <strong>Efectivo contra entrega</strong>
-                                <br><small class="text-muted ms-4">Pagas al recibir tu producto.</small>
-                            </span>
-                        </label>
-                    </div>
-
-                    <div class="form-check p-3 border rounded-3 bg-light">
-                        <input class="form-check-input mt-2" type="radio" name="metodo_pago" id="pago_paypal" value="PayPal">
-                        <label class="form-check-label w-100 d-flex justify-content-between align-items-center ms-2" for="pago_paypal">
-                            <span>
-                                <i class="fab fa-paypal text-primary me-2"></i> <strong>PayPal / Tarjeta</strong>
-                                <br><small class="text-muted ms-4">Pago seguro en línea.</small>
-                            </span>
-                            <div>
-                                <i class="fab fa-cc-visa fa-lg text-secondary mx-1"></i>
-                                <i class="fab fa-cc-mastercard fa-lg text-secondary"></i>
-                            </div>
-                        </label>
-                    </div>
-
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="h6 mb-0 fw-bold">Método de pago</h2></div>
+                <div class="card-body">
+                    <label class="payment-option d-block">
+                        <input class="form-check-input" type="radio" name="metodo_pago" id="pago_efectivo" value="Efectivo" checked>
+                        <span class="ms-2"><i class="fas fa-money-bill-wave text-success me-2"></i><strong>Efectivo contra entrega</strong><br><small class="text-muted">Pagas al recibir tu producto.</small></span>
+                    </label>
+                    <label class="payment-option d-block mb-0">
+                        <input class="form-check-input" type="radio" name="metodo_pago" id="pago_paypal" value="PayPal">
+                        <span class="ms-2 d-flex justify-content-between align-items-start w-100">
+                            <span><i class="fab fa-paypal text-primary me-2"></i><strong>PayPal / tarjeta</strong><br><small class="text-muted">Pago seguro en línea.</small></span>
+                            <span><i class="fab fa-cc-visa fa-lg text-secondary"></i> <i class="fab fa-cc-mastercard fa-lg text-secondary"></i></span>
+                        </span>
+                    </label>
                 </div>
             </div>
-
             <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-success btn-lg rounded-pill shadow fw-bold py-3">
-                    Confirmar Pedido ($<?php echo number_format($total, 2); ?>)
+                <button type="submit" class="btn btn-success btn-lg py-3 fw-bold">
+                    Confirmar pedido ($<?php echo number_format($total, 2); ?>)
                 </button>
-                <a href="ver_carrito.php" class="btn btn-link text-muted text-decoration-none text-center">Volver al carrito</a>
+                <a href="ver_carrito.php" class="btn btn-link text-muted text-center">Volver al carrito</a>
             </div>
         </form>
     </div>

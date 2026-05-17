@@ -2,87 +2,74 @@
 // index.php
 require_once __DIR__ . '/includes/header.php';
 
-// 1. Obtener Productos Destacados (Los 6 más recientes con stock)
-// Solo necesitamos esto, ya borramos la consulta de "promociones" porque no se usará.
 $stmt_prod = $pdo->query("SELECT * FROM productos WHERE eliminado = 0 AND stock > 0 ORDER BY id DESC LIMIT 6");
 $destacados = $stmt_prod->fetchAll();
 ?>
 
-<section class="container my-5 animate__animated animate__fadeIn">
-    
-    <div class="d-flex justify-content-between align-items-end mb-4">
+<section class="mb-5">
+    <header class="page-hero page-hero--row">
         <div>
-            <h2 class="fw-bold text-primary mb-0">Novedades</h2>
-            <p class="text-muted small">Lo último agregado por la comunidad</p>
+            <h1 class="page-hero__title mb-0"><span class="text-gradient">Novedades</span></h1>
+            <p class="page-hero__subtitle">Lo último agregado por la comunidad</p>
         </div>
-        <a href="catalogo.php" class="btn btn-outline-primary rounded-pill btn-sm">
-            Ver todo <i class="fas fa-arrow-right ms-1"></i>
+        <a href="catalogo.php" class="btn btn-outline-primary btn-sm">
+            Ver catálogo completo <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
         </a>
-    </div>
+    </header>
 
     <?php if (empty($destacados)): ?>
-        <div class="text-center py-5">
-            <h4 class="text-muted">Aún no hay productos destacados.</h4>
+        <div class="empty-state card">
+            <div class="empty-state__icon"><i class="fas fa-box-open" aria-hidden="true"></i></div>
+            <h2 class="h5 text-muted">Aún no hay productos destacados</h2>
+            <p class="text-muted">Vuelve pronto o explora el catálogo.</p>
         </div>
     <?php else: ?>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
-            <?php foreach ($destacados as $p): 
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+            <?php foreach ($destacados as $p):
                 $img = $p['archivo'] ? "uploads/productos/".$p['archivo'] : "https://via.placeholder.com/400x300";
                 if(!file_exists("uploads/productos/" . $p['archivo'])) $img = "https://via.placeholder.com/400x300?text=Sin+Imagen";
             ?>
             <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 product-card hover-shadow transition-all">
-                    <div class="position-relative">
-                        <img src="<?php echo $img; ?>" class="card-img-top" alt="<?php echo e($p['nombre']); ?>" style="height: 220px; object-fit: cover; border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
-                        
-                        <span class="badge bg-white text-dark position-absolute top-0 end-0 m-3 shadow-sm rounded-pill px-3 py-2 fw-bold">
-                            $<?php echo number_format($p['precio'], 2); ?>
-                        </span>
-                    </div>
-                    
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold text-dark mb-1 text-truncate"><?php echo e($p['nombre']); ?></h5>
-                        <p class="card-text text-muted small flex-grow-1 text-truncate-2">
-                            <?php echo e(isset($p['descripcion']) ? substr($p['descripcion'], 0, 60).'...' : ''); ?>
-                        </p>
-                        
-                        <div class="d-grid mt-auto">
-                            <a href="producto_detalle.php?id=<?php echo $p['id']; ?>" class="btn btn-outline-primary rounded-pill fw-bold">
-                                Ver Detalles
-                            </a>
+                <article class="card product-card card-hover h-100">
+                    <a href="producto_detalle.php?id=<?php echo $p['id']; ?>" class="text-decoration-none text-dark d-flex flex-column h-100">
+                        <div class="product-card__img-wrap">
+                            <img src="<?php echo $img; ?>" class="product-card__img" alt="<?php echo e($p['nombre']); ?>" loading="lazy" width="400" height="300">
+                            <span class="product-card__price">$<?php echo number_format($p['precio'], 2); ?></span>
                         </div>
-                    </div>
-                </div>
+                        <div class="product-card__body">
+                            <h3 class="product-card__title"><?php echo e($p['nombre']); ?></h3>
+                            <p class="product-card__desc"><?php echo e(substr($p['descripcion'] ?? '', 0, 80)); ?></p>
+                            <span class="btn btn-outline-primary btn-sm w-100 mt-auto">Ver detalles</span>
+                        </div>
+                    </a>
+                </article>
             </div>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-
 </section>
 
-<section class="bg-white py-5 mt-5 border-top">
-    <div class="container">
-        <div class="row text-center g-4">
-            <div class="col-md-4">
-                <div class="p-3">
-                    <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
-                    <h5 class="fw-bold">Seguridad Garantizada</h5>
-                    <p class="text-muted small">Comunidad exclusiva con correo institucional.</p>
-                </div>
+<section class="features-strip">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-item">
+                <i class="fas fa-shield-alt text-primary" aria-hidden="true"></i>
+                <h2 class="h6 fw-bold">Seguridad garantizada</h2>
+                <p class="text-muted small mb-0">Comunidad exclusiva con correo institucional.</p>
             </div>
-            <div class="col-md-4">
-                <div class="p-3 border-start border-end">
-                    <i class="fas fa-handshake fa-3x text-success mb-3"></i>
-                    <h5 class="fw-bold">Trato Directo</h5>
-                    <p class="text-muted small">Acuerda entregas fáciles dentro del campus.</p>
-                </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-item border-start border-end">
+                <i class="fas fa-handshake text-success" aria-hidden="true"></i>
+                <h2 class="h6 fw-bold">Trato directo</h2>
+                <p class="text-muted small mb-0">Acuerda entregas fáciles dentro del campus.</p>
             </div>
-            <div class="col-md-4">
-                <div class="p-3">
-                    <i class="fas fa-search-dollar fa-3x text-warning mb-3"></i>
-                    <h5 class="fw-bold">Mejores Precios</h5>
-                    <p class="text-muted small">Materiales de segunda mano accesibles.</p>
-                </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-item">
+                <i class="fas fa-tags text-warning" aria-hidden="true"></i>
+                <h2 class="h6 fw-bold">Mejores precios</h2>
+                <p class="text-muted small mb-0">Materiales de segunda mano accesibles.</p>
             </div>
         </div>
     </div>
