@@ -18,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $correo = trim($_POST['correo'] ?? '');
     $pass1 = $_POST['password'] ?? '';
     $pass2 = $_POST['confirm_password'] ?? '';
-    $rol = $_POST['rol'] ?? 'comprador';
+    // Cuenta única: todos inician como comprador
+    $tipo_usuario = 'comprador';
+    $rol = 'comprador';
 
     $errores = [];
 
@@ -50,14 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $hash = password_hash($pass1, PASSWORD_DEFAULT);
 
         try {
-            $sql = "INSERT INTO clientes (nombre, apellidos, correo, password, rol) VALUES (:nom, :ape, :cor, :pass, :rol)";
+            $sql = "INSERT INTO clientes (nombre, apellidos, correo, password, rol, tipo_usuario)
+                    VALUES (:nom, :ape, :cor, :pass, :rol, :tipo)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 'nom' => $nombre,
                 'ape' => $apellidos,
                 'cor' => $correo,
                 'pass' => $hash,
-                'rol' => $rol
+                'rol' => $rol,
+                'tipo' => $tipo_usuario,
             ]);
 
             setMsg('success', 'Cuenta creada con éxito. ¡Inicia sesión!');
@@ -120,16 +124,9 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="col-12">
-                    <span class="form-label d-block">Tipo de cuenta</span>
-                    <div class="d-flex flex-column flex-sm-row gap-2">
-                        <label class="role-option d-flex align-items-center gap-2 mb-0">
-                            <input class="form-check-input flex-shrink-0" type="radio" name="rol" id="rol1" value="comprador" checked>
-                            <span><i class="fas fa-shopping-bag text-primary me-1" aria-hidden="true"></i> Comprador</span>
-                        </label>
-                        <label class="role-option d-flex align-items-center gap-2 mb-0">
-                            <input class="form-check-input flex-shrink-0" type="radio" name="rol" id="rol2" value="vendedor" <?php echo (($_POST['rol'] ?? '') === 'vendedor') ? 'checked' : ''; ?>>
-                            <span><i class="fas fa-store text-primary me-1" aria-hidden="true"></i> Vendedor</span>
-                        </label>
+                    <div class="alert alert-light border small mb-0">
+                        <i class="fas fa-info-circle text-primary me-2" aria-hidden="true"></i>
+                        Tu cuenta se crea como <strong>comprador</strong>. Podrás activar el perfil de vendedor cuando quieras desde tu panel de perfil.
                     </div>
                 </div>
 

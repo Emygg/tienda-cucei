@@ -41,14 +41,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 2. Crear variables de sesión
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_nombre'] = $user['nombre'];
-            $_SESSION['user_rol'] = $user['rol'];
+            sync_session_user_role($user);
 
             setMsg('success', '¡Bienvenido de nuevo, ' . e($user['nombre']) . '!');
-            
-            // 3. Redirección inteligente por rol
-            if ($user['rol'] === 'vendedor') {
+
+            $rol_activo = $_SESSION['user_rol'];
+            if ($rol_activo === 'vendedor') {
                 redirect('vendedor/dashboard.php');
-            } elseif ($user['rol'] === 'admin') {
+            } elseif ($rol_activo === 'admin') {
                 redirect('admin/dashboard.php');
             } else {
                 redirect('index.php');

@@ -689,3 +689,18 @@ h1, h2, h3, h4, h5, h6 {
     max-height: 360px;
     overflow-y: auto;
 }
+
+.profile-mode-card {
+    background: var(--bg);
+}
+
+.profile-mode-switch .form-check-input {
+    width: 2.75rem;
+    height: 1.4rem;
+    cursor: pointer;
+}
+
+.profile-mode-switch .form-check-input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}

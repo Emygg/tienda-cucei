@@ -12,6 +12,10 @@ $stmt_user = $pdo->prepare("SELECT * FROM clientes WHERE id = :id");
 $stmt_user->execute(['id' => $user_id]);
 $user = $stmt_user->fetch();
 
+$tipo_activo = $user['tipo_usuario'] ?? resolve_user_role($user);
+$es_admin = ($user['rol'] ?? '') === 'admin';
+$modo_vendedor = $tipo_activo === 'vendedor';
+
 $sql_pedidos = "SELECT p.id, p.fecha, p.status, p.metodo_pago,
                        COALESCE(SUM(pp.cantidad * pp.precio), 0) as total
                 FROM pedidos p
@@ -48,8 +52,48 @@ function badge_estado_pedido(int $status): string {
             <div class="profile-avatar"><?php echo strtoupper(substr($user['nombre'], 0, 1)); ?></div>
             <h2 class="h5 fw-bold text-dark mb-1"><?php echo e($user['nombre'] . ' ' . $user['apellidos']); ?></h2>
             <p class="text-muted small mb-3"><i class="fas fa-envelope me-2" aria-hidden="true"></i><?php echo e($user['correo']); ?></p>
-            <span class="badge badge-status bg-primary bg-opacity-10 text-primary text-uppercase mb-4"><?php echo e($user['rol']); ?></span>
-            <div class="d-grid">
+            <span class="badge badge-status bg-primary bg-opacity-10 text-primary text-uppercase mb-3">
+                Modo: <?php echo e($tipo_activo); ?>
+            </span>
+
+            <?php if (!$es_admin): ?>
+            <div class="card card-flat p-3 mb-3 text-start profile-mode-card">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                        <h3 class="h6 fw-bold mb-0">Perfil de vendedor</h3>
+                        <p class="small text-muted mb-0">Vende productos en la marqueta</p>
+                    </div>
+                    <i class="fas fa-store text-primary fa-lg" aria-hidden="true"></i>
+                </div>
+                <form method="POST" action="<?php echo BASE_URL; ?>perfil/cambiar_tipo_usuario.php" id="form-tipo-usuario">
+                    <input type="hidden" name="tipo_usuario" id="input-tipo-usuario" value="<?php echo $modo_vendedor ? 'vendedor' : 'comprador'; ?>">
+                    <div class="form-check form-switch profile-mode-switch">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                               id="switch-vendedor"
+                               <?php echo $modo_vendedor ? 'checked' : ''; ?>
+                               aria-label="Activar perfil de vendedor">
+                        <label class="form-check-label fw-semibold" for="switch-vendedor">
+                            <?php echo $modo_vendedor ? 'Vendedor activo' : 'Activar perfil de vendedor'; ?>
+                        </label>
+                    </div>
+                </form>
+                <?php if ($modo_vendedor): ?>
+                    <a href="<?php echo BASE_URL; ?>vendedor/dashboard.php" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                        <i class="fas fa-chart-line me-1" aria-hidden="true"></i> Ir al panel de vendedor
+                    </a>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+
+            <div class="d-grid gap-2">
+                <?php if ($modo_vendedor && !$es_admin): ?>
+                <form method="POST" action="<?php echo BASE_URL; ?>perfil/cambiar_tipo_usuario.php">
+                    <input type="hidden" name="tipo_usuario" value="comprador">
+                    <button type="submit" class="btn btn-light btn-sm w-100 text-muted">
+                        <i class="fas fa-shopping-bag me-2" aria-hidden="true"></i>Usar modo comprador
+                    </button>
+                </form>
+                <?php endif; ?>
                 <a href="<?php echo BASE_URL; ?>auth/logout.php" class="btn btn-outline-danger btn-sm">
                     <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>Cerrar sesión
                 </a>
@@ -123,5 +167,13 @@ function badge_estado_pedido(int $status): string {
         </div>
     </div>
 </div>
+
+<script>
+document.getElementById('switch-vendedor')?.addEventListener('change', function () {
+    var input = document.getElementById('input-tipo-usuario');
+    input.value = this.checked ? 'vendedor' : 'comprador';
+    document.getElementById('form-tipo-usuario').submit();
+});
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
